@@ -1,1 +1,391 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>星露谷记账本</title>
+  <style>
+    :root {
+      --bg: #f4e6bf;
+      --panel: #fff8e6;
+      --border: #8b5e34;
+      --accent: #6fa63f;
+      --accent2: #c47b3a;
+      --text: #4b2d1a;
+      --danger: #c73d2f;
+      --ok: #2f8f4e;
+    }
 
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top, #f9efcc, #e2c48f 60%, #cc9e62);
+      padding: 24px;
+    }
+
+    .app {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: var(--bg);
+      border: 6px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 16px 40px rgba(60, 34, 10, 0.3);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(180deg, #a66a3a, #8a522b);
+      color: #fff4d1;
+      text-align: center;
+      padding: 18px 16px;
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 900;
+      letter-spacing: 4px;
+      text-shadow: 3px 3px 0 #512d11;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(260px, 1fr));
+      gap: 14px;
+      padding: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 4px solid #ba8b55;
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      background: var(--accent2);
+      color: #fff4d1;
+      text-align: center;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 26px;
+    }
+
+    .income h2, .summary h2 {
+      background: var(--accent);
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 8px;
+      grid-template-columns: repeat(2, minmax(120px, 1fr));
+    }
+
+    .full { grid-column: 1 / -1; }
+
+    label {
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    input, select, textarea, button {
+      font: inherit;
+      border-radius: 8px;
+      border: 2px solid #b18b5b;
+      padding: 8px;
+      background: #fffdf5;
+      color: var(--text);
+    }
+
+    textarea { min-height: 54px; resize: vertical; }
+
+    button {
+      background: #ffc857;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    button:hover { filter: brightness(0.95); }
+
+    .danger { background: #ffd8d3; border-color: #d2938b; }
+
+    .rows {
+      margin-top: 10px;
+      max-height: 200px;
+      overflow: auto;
+      border-top: 2px dashed #ceb489;
+      padding-top: 8px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr .8fr .8fr auto;
+      gap: 6px;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px dashed #dcc49a;
+      font-size: 14px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: #f0e2c7;
+      border: 1px solid #d4ba8f;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(220px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .stat {
+      border: 2px solid #ceb489;
+      border-radius: 8px;
+      padding: 8px;
+      background: #fff9ec;
+    }
+
+    .stat b { font-size: 22px; }
+    .ok { color: var(--ok); }
+    .bad { color: var(--danger); }
+
+    .category-list {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      font-size: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+      .row { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">星露谷记账本</header>
+    <section class="grid">
+      <article class="card expense">
+        <h2>分类记账（开销）</h2>
+        <form id="expenseForm" class="form-grid">
+          <label>名称
+            <input name="name" placeholder="如：超市采购" required />
+          </label>
+          <label>金额（元）
+            <input name="amount" type="number" step="0.01" min="0" required />
+          </label>
+          <label>分类
+            <select name="category" required>
+              <option value="餐饮">餐饮</option>
+              <option value="交通">交通</option>
+              <option value="住房">住房</option>
+              <option value="娱乐">娱乐</option>
+              <option value="医疗">医疗</option>
+              <option value="其他">其他</option>
+            </select>
+          </label>
+          <label>月份
+            <input name="month" type="month" required />
+          </label>
+          <label class="full">备注
+            <textarea name="note" placeholder="可记录详细信息"></textarea>
+          </label>
+          <button class="full" type="submit">添加开销</button>
+        </form>
+        <div id="expenseRows" class="rows"></div>
+      </article>
+
+      <article class="card income">
+        <h2>月收入录入</h2>
+        <form id="incomeForm" class="form-grid">
+          <label>收入来源
+            <input name="source" placeholder="如：工资" required />
+          </label>
+          <label>金额（元）
+            <input name="amount" type="number" step="0.01" min="0" required />
+          </label>
+          <label>月份
+            <input name="month" type="month" required />
+          </label>
+          <label>备注
+            <input name="note" placeholder="如：绩效奖金" />
+          </label>
+          <button class="full" type="submit">添加收入</button>
+        </form>
+        <div id="incomeRows" class="rows"></div>
+      </article>
+
+      <article class="card summary" style="grid-column: 1 / -1;">
+        <h2>月度总结 & 年度总结</h2>
+        <div class="summary-grid">
+          <div class="stat">
+            <div>本月收入</div>
+            <b id="monthIncome">¥0.00</b>
+          </div>
+          <div class="stat">
+            <div>本月开销</div>
+            <b id="monthExpense">¥0.00</b>
+          </div>
+          <div class="stat">
+            <div>本月结余</div>
+            <b id="monthBalance">¥0.00</b>
+          </div>
+          <div class="stat">
+            <div>本年结余</div>
+            <b id="yearBalance">¥0.00</b>
+          </div>
+        </div>
+        <ul id="yearCategory" class="category-list"></ul>
+        <button id="clearAll" class="danger" type="button">清空所有记录</button>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const storeKey = 'stardew-ledger-v1';
+    const now = new Date();
+    const defaultMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+    const expenseForm = document.getElementById('expenseForm');
+    const incomeForm = document.getElementById('incomeForm');
+    const expenseRows = document.getElementById('expenseRows');
+    const incomeRows = document.getElementById('incomeRows');
+
+    const monthIncomeEl = document.getElementById('monthIncome');
+    const monthExpenseEl = document.getElementById('monthExpense');
+    const monthBalanceEl = document.getElementById('monthBalance');
+    const yearBalanceEl = document.getElementById('yearBalance');
+    const yearCategoryEl = document.getElementById('yearCategory');
+
+    expenseForm.month.value = defaultMonth;
+    incomeForm.month.value = defaultMonth;
+
+    const data = JSON.parse(localStorage.getItem(storeKey) || '{"expenses":[],"incomes":[]}');
+
+    function money(v) {
+      return `¥${Number(v).toFixed(2)}`;
+    }
+
+    function save() {
+      localStorage.setItem(storeKey, JSON.stringify(data));
+      render();
+    }
+
+    function renderRows() {
+      expenseRows.innerHTML = data.expenses.slice().reverse().map((item, index, arr) => {
+        const trueIdx = arr.length - 1 - index;
+        return `<div class="row"><span>${item.name}</span><span>${money(item.amount)}</span><span class="pill">${item.category}</span><span>${item.month}</span><button data-type="expense" data-index="${trueIdx}">删</button></div>`;
+      }).join('') || '<p>暂无开销记录</p>';
+
+      incomeRows.innerHTML = data.incomes.slice().reverse().map((item, index, arr) => {
+        const trueIdx = arr.length - 1 - index;
+        return `<div class="row"><span>${item.source}</span><span>${money(item.amount)}</span><span class="pill">${item.month}</span><span>${item.note || '-'}</span><button data-type="income" data-index="${trueIdx}">删</button></div>`;
+      }).join('') || '<p>暂无收入记录</p>';
+    }
+
+    function renderSummary() {
+      const thisYear = String(now.getFullYear());
+
+      const monthIncome = data.incomes
+        .filter(i => i.month === defaultMonth)
+        .reduce((s, i) => s + i.amount, 0);
+
+      const monthExpense = data.expenses
+        .filter(e => e.month === defaultMonth)
+        .reduce((s, e) => s + e.amount, 0);
+
+      const yearIncome = data.incomes
+        .filter(i => i.month.startsWith(thisYear))
+        .reduce((s, i) => s + i.amount, 0);
+
+      const yearExpense = data.expenses
+        .filter(e => e.month.startsWith(thisYear))
+        .reduce((s, e) => s + e.amount, 0);
+
+      const monthBalance = monthIncome - monthExpense;
+      const yearBalance = yearIncome - yearExpense;
+
+      monthIncomeEl.textContent = money(monthIncome);
+      monthExpenseEl.textContent = money(monthExpense);
+      monthBalanceEl.textContent = money(monthBalance);
+      yearBalanceEl.textContent = money(yearBalance);
+
+      monthBalanceEl.className = monthBalance >= 0 ? 'ok' : 'bad';
+      yearBalanceEl.className = yearBalance >= 0 ? 'ok' : 'bad';
+
+      const byCategory = {};
+      data.expenses
+        .filter(e => e.month.startsWith(thisYear))
+        .forEach(e => { byCategory[e.category] = (byCategory[e.category] || 0) + e.amount; });
+
+      const rows = Object.entries(byCategory)
+        .sort((a, b) => b[1] - a[1])
+        .map(([cat, total]) => `<li>${cat}：${money(total)}</li>`)
+        .join('');
+
+      yearCategoryEl.innerHTML = rows || '<li>今年暂无开销分类统计</li>';
+    }
+
+    function render() {
+      renderRows();
+      renderSummary();
+    }
+
+    expenseForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(expenseForm);
+      data.expenses.push({
+        name: fd.get('name').trim(),
+        amount: Number(fd.get('amount')),
+        category: fd.get('category'),
+        month: fd.get('month'),
+        note: fd.get('note').trim(),
+      });
+      expenseForm.reset();
+      expenseForm.month.value = defaultMonth;
+      save();
+    });
+
+    incomeForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(incomeForm);
+      data.incomes.push({
+        source: fd.get('source').trim(),
+        amount: Number(fd.get('amount')),
+        month: fd.get('month'),
+        note: fd.get('note').trim(),
+      });
+      incomeForm.reset();
+      incomeForm.month.value = defaultMonth;
+      save();
+    });
+
+    document.body.addEventListener('click', (e) => {
+      if (!(e.target instanceof HTMLButtonElement)) return;
+      const { type, index } = e.target.dataset;
+      if (type === 'expense') data.expenses.splice(Number(index), 1);
+      if (type === 'income') data.incomes.splice(Number(index), 1);
+      if (type) save();
+    });
+
+    document.getElementById('clearAll').addEventListener('click', () => {
+      if (confirm('确认清空所有记录吗？')) {
+        data.expenses = [];
+        data.incomes = [];
+        save();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
